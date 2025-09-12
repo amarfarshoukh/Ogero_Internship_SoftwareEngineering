@@ -1,0 +1,4 @@
+## How to Run this code 
+
+cd .
+npm run dev
