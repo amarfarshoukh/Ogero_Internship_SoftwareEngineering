@@ -8,6 +8,7 @@ import java.util.Set;
 public class UserDto {
     private Long id;
     private String username;
+    private String password;
     private String fullName;
     private boolean enabled;
     private Set<Long> roleIds;

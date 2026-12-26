@@ -25,6 +25,11 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (permissionRepository.count() == 0) {
+            String adminPassword = System.getenv("OGERO_ADMIN_PASSWORD");
+            if (!userRepository.existsByUsername("admin")
+                    && (adminPassword == null || adminPassword.isBlank())) {
+                throw new IllegalStateException("Set OGERO_ADMIN_PASSWORD before first startup");
+            }
             Permission manageUsers = permissionRepository.save(
                     Permission.builder().name("MANAGE_USERS").build());
             Permission viewUsers = permissionRepository.save(
@@ -39,7 +44,7 @@ public class DataInitializer implements CommandLineRunner {
             if (!userRepository.existsByUsername("admin")) {
                 User admin = User.builder()
                         .username("admin")
-                        .password(passwordEncoder.encode(System.getenv("OGERO_LEGACY_PASSWORD")))
+                        .password(passwordEncoder.encode(adminPassword))
                         .fullName("System Admin")
                         .enabled(true)
                         .roles(Set.of(adminRole))

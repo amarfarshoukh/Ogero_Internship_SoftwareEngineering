@@ -8,6 +8,9 @@ import com.ogero.ogero_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.nio.charset.StandardCharsets;
 
 import java.util.List;
 import java.util.Set;
@@ -30,13 +33,19 @@ public class UserService {
     }
 
     public User create(UserDto dto) {
+        String password = dto.getPassword();
+        if (password == null || password.isBlank() || password.length() < 12
+                || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Provide a password of at least 12 characters and at most 72 UTF-8 bytes");
+        }
         Set<Role> roles = dto.getRoleIds().stream()
                 .map(id -> roleRepository.findById(id).orElseThrow())
                 .collect(Collectors.toSet());
 
         User user = User.builder()
                 .username(dto.getUsername())
-                .password(passwordEncoder.encode(System.getenv("OGERO_LEGACY_PASSWORD")))
+                .password(passwordEncoder.encode(password))
                 .fullName(dto.getFullName())
                 .enabled(dto.isEnabled())
                 .roles(roles)
